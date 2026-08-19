@@ -47,11 +47,37 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+
+        <div id="name-entry" class="name-entry hidden">
+          <p class="records-subtitle">¡Nuevo record! Introduce tu nombre:</p>
+          <input id="name-input" type="text" maxlength="12" placeholder="JUGADOR" autocomplete="off" />
+          <button id="name-submit">Guardar</button>
+        </div>
+
+        <div id="gameover-records" class="records-panel hidden">
+          <p class="records-subtitle">Records</p>
+          <div id="gameover-records-table"></div>
+          <button id="reset-records-btn-gameover" class="reset-btn">Resetear records</button>
+        </div>
+
         <button id="restart-btn">Reiniciar</button>
+      </div>
+    </div>
+
+    <div id="start-screen" class="overlay">
+      <div class="overlay-box">
+        <h1 class="start-title">TETRIS</h1>
+        <div class="records-panel">
+          <p class="records-subtitle">Mejores records</p>
+          <div id="start-records-table"></div>
+          <button id="reset-records-btn-start" class="reset-btn">Resetear records</button>
+        </div>
+        <button id="play-btn">Jugar</button>
       </div>
     </div>
   </div>
 
+  <script src="records.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

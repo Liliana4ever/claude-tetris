@@ -41,6 +41,7 @@ const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let comboStreak, maxComboThisGame;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -104,12 +105,17 @@ function clearLines() {
     }
   }
   if (cleared) {
+    comboStreak++;
+    if (comboStreak > maxComboThisGame) maxComboThisGame = comboStreak;
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
     level = Math.floor(lines / 10) + 1;
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
+  } else {
+    comboStreak = 0;
   }
+  return cleared;
 }
 
 function ghostY() {
@@ -224,6 +230,9 @@ function endGame() {
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  if (typeof handleGameOver === 'function') {
+    handleGameOver(score, lines, maxComboThisGame);
+  }
 }
 
 function togglePause() {
@@ -236,6 +245,7 @@ function togglePause() {
     cancelAnimationFrame(animId);
     overlayTitle.textContent = 'PAUSA';
     overlayScore.textContent = '';
+    if (typeof hideGameOverRecordsUI === 'function') hideGameOverRecordsUI();
     overlay.classList.remove('hidden');
   }
 }
@@ -265,6 +275,8 @@ function init() {
   gameOver = false;
   dropInterval = 1000;
   dropAccum = 0;
+  comboStreak = 0;
+  maxComboThisGame = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
@@ -299,6 +311,16 @@ document.addEventListener('keydown', e => {
   updateHUD();
 });
 
-restartBtn.addEventListener('click', init);
+restartBtn.addEventListener('click', () => {
+  if (typeof submitPendingRecordIfNeeded === 'function') submitPendingRecordIfNeeded();
+  init();
+});
 
-init();
+// The start screen (records.js) sits on top and calls init() itself once the
+// player clicks "Jugar". Only auto-start here if that screen isn't present
+// or has already been dismissed, so a fresh load doesn't run a hidden game
+// (and react to keypresses) behind the start screen.
+const startScreenEl = document.getElementById('start-screen');
+if (!startScreenEl || startScreenEl.classList.contains('hidden')) {
+  init();
+}
