@@ -4,17 +4,6 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 
-const COLORS = [
-  null,
-  '#4dd0e1', // I - cyan
-  '#ffd54f', // O - yellow
-  '#ba68c8', // T - purple
-  '#81c784', // S - green
-  '#e57373', // Z - red
-  '#7986cb', // J - indigo
-  '#ffb74d', // L - orange
-];
-
 const PIECES = [
   null,
   [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
@@ -157,19 +146,11 @@ function updateHUD() {
 }
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
-  if (!colorIndex) return;
-  const color = COLORS[colorIndex];
-  context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  activeSkin.drawBlock(context, x, y, colorIndex, size, alpha);
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = activeSkin.gridColor;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -187,6 +168,10 @@ function drawGrid() {
 
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (activeSkin.background) {
+    ctx.fillStyle = activeSkin.background;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   drawGrid();
 
   // board
@@ -208,8 +193,12 @@ function draw() {
 }
 
 function drawNext() {
-  const NB = 30;
+  const NB = nextCanvas.width / 4;
   nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+  if (activeSkin.background) {
+    nextCtx.fillStyle = activeSkin.background;
+    nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+  }
   const shape = next.shape;
   const offX = Math.floor((4 - shape[0].length) / 2);
   const offY = Math.floor((4 - shape.length) / 2);
@@ -257,6 +246,8 @@ function loop(ts) {
 }
 
 function init() {
+  loadSkinPreference();
+  syncSkinSelectorUI();
   board = createBoard();
   score = 0;
   lines = 0;
@@ -300,5 +291,25 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+// ---- Skin selector ----
+const skinButtons = document.querySelectorAll('.skin-btn');
+
+function syncSkinSelectorUI() {
+  const activeName = Object.keys(SKINS).find(key => SKINS[key] === activeSkin) || 'retro';
+  skinButtons.forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.skin === activeName);
+  });
+}
+
+function onSkinChange() {
+  syncSkinSelectorUI();
+  if (typeof current !== 'undefined' && current) draw();
+  if (typeof next !== 'undefined' && next) drawNext();
+}
+
+skinButtons.forEach(btn => {
+  btn.addEventListener('click', () => setSkin(btn.dataset.skin));
+});
 
 init();
