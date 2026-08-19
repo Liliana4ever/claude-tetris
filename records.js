@@ -41,10 +41,6 @@ function qualifies(data, score) {
   return score > min;
 }
 
-function qualifiesForTop5(score) {
-  return qualifies(loadRecordsData(), score);
-}
-
 function addRecord(name, score, lines, combo, baseData) {
   const data = baseData || loadRecordsData();
   const cleanName = (name || '').trim().slice(0, MAX_NAME_LENGTH) || 'JUGADOR';

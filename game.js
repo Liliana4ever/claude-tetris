@@ -287,6 +287,7 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
+  if (!current) return; // game not started yet (start screen still showing)
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
