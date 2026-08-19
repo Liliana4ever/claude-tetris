@@ -50,8 +50,43 @@
         <button id="restart-btn">Reiniciar</button>
       </div>
     </div>
+
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="overlay-box pause-box">
+        <div id="pause-main" class="pause-view">
+          <p class="overlay-title-sm">PAUSA</p>
+
+          <div class="pause-level-row">
+            <span class="label">NIVEL INICIAL</span>
+            <div class="level-selector">
+              <button id="level-down-btn" type="button" aria-label="Bajar nivel">−</button>
+              <span id="level-value" class="value">1</span>
+              <button id="level-up-btn" type="button" aria-label="Subir nivel">+</button>
+            </div>
+          </div>
+
+          <button id="resume-btn" class="menu-btn">Reanudar</button>
+          <button id="restart-menu-btn" class="menu-btn">Reiniciar</button>
+          <button id="controls-btn" class="menu-btn">Ver controles</button>
+        </div>
+
+        <div id="pause-controls" class="pause-view hidden">
+          <p class="overlay-title-sm">CONTROLES</p>
+          <ul class="controls-list">
+            <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+            <li><kbd>↑</kbd> rotar</li>
+            <li><kbd>↓</kbd> bajar</li>
+            <li><kbd>Space</kbd> caída</li>
+            <li><kbd>P</kbd> pausa</li>
+            <li><kbd>Esc</kbd> pausa</li>
+          </ul>
+          <button id="controls-back-btn" class="menu-btn">Volver</button>
+        </div>
+      </div>
+    </div>
   </div>
 
+  <script src="menu.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
